@@ -1,41 +1,42 @@
-# Import libraries
 import mysql.connector as mydbconnection
 from mysql.connector import Error
 
-def connect(id, name, price, purchase_date):
+def connect():
     conn = None
-    
     try:
-        # Establish Connection
+        # 1. Establish connection
         conn = mydbconnection.connect(
-            database='usersdb',
-            user='root',
-            password='Tamushta000***'
+            host='localhost', # Added host
+            database='classicmodels', 
+            user='root', 
+            password='Tamushta000***' # Replace with your actual password
         )
-        print('🎉 Established DB Connection')
 
-        cursor = conn.cursor()
+        # 2. Perform SQL Operations
+        if conn.is_connected():
+            print("Successfully connected to the database")
+            
+            # Create a cursor object
+            cursor = conn.cursor()
+            
+            # Execute a sample query
+            cursor.execute("SELECT * FROM employees LIMIT 5;")
 
-        mySql_insert_query = """INSERT INTO Laptop (Id, Name, Price, Purchase_date)VALUES (%s, %s, %s, %s) """                
-
-        record = (id, name, price, purchase_date) # Putting values in tuple for insertion into query
-
-        # Execute query
-        cursor.execute(mySql_insert_query, record)
-        conn.commit()
-        print('✅ Records successfully added to Laptop table')
-
-        # Collect results
+            # 3. Return Results (get results from sql)
+            rows = cursor.fetchall()
+            for row in rows:
+                print(row)
 
     except Error as e:
-        print(f'❌ Error: {e}')
-    
+        print(f"Error: {e}")
+
     finally:
-        # Close Connection
+        # 4. Close our connection
         if conn is not None and conn.is_connected():
+            cursor.close()
             conn.close()
-            print('🛑 Connection to SQL Closed')
-        
-if __name__ == '__main__':
-    connect(23, 'MacBook Pro', 5000, '2026-01-01')
-    connect(24, 'Chromebook', 500, '202-01-01')
+            print("MySQL connection is closed")
+
+# Run the function
+if __name__ == "__main__":
+    connect()
